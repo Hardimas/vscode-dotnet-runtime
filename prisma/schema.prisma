@@ -1,0 +1,72 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  role      String   @default("employee") // employee, manager, admin
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  trips     Trip[]
+  expenses  Expense[]
+
+  @@map("users")
+}
+
+model Trip {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  destination String
+  startDate   DateTime
+  endDate     DateTime
+  purpose     String
+  status      String   @default("pending") // pending, approved, rejected, completed
+  budget      Float?
+  userId      String
+  approvedBy  String?
+  approvedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  user        User     @relation(fields: [userId], references: [id])
+  expenses    Expense[]
+
+  @@map("trips")
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  description String
+  amount      Float
+  category    String   // transportation, accommodation, meals, etc.
+  date        DateTime
+  receipt     String?  // file path or URL
+  status      String   @default("pending") // pending, approved, rejected
+  tripId      String
+  userId      String
+  approvedBy  String?
+  approvedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  trip        Trip     @relation(fields: [tripId], references: [id])
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@map("expenses")
+}
